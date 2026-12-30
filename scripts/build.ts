@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 const root = new URL("../", import.meta.url);
 const at = (path: string) => new URL(path, root);
 
-const GENERATED = ["docs/js", "docs/css", "docs/index.html", "docs/cost.html", "docs/.nojekyll", "docs/img/icon/monster.png"];
+const GENERATED = ["docs/js", "docs/css", "docs/index.html", "docs/cost.html", "docs/build.html", "docs/.nojekyll", "docs/img/icon/monster.png"];
 
 GENERATED.forEach((path) => rmSync(at(path), { recursive: true, force: true }));
 mkdirSync(at("docs/css"), { recursive: true });
@@ -12,6 +12,7 @@ mkdirSync(at("docs/css"), { recursive: true });
 const COPIES: ReadonlyArray<readonly [string, string]> = [
   ["src/pages/index.html", "docs/index.html"],
   ["src/pages/cost.html", "docs/cost.html"],
+  ["src/pages/build.html", "docs/build.html"],
   ["src/css/site.css", "docs/css/site.css"],
   ["design-system/tokens.css", "docs/css/tokens.css"],
   ["design-system/fonts", "docs/css/fonts"],

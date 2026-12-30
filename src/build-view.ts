@@ -1,8 +1,8 @@
-import type { Armour, Weapon } from "./data.ts";
+import type { Armour, Element, Weapon } from "./data.ts";
 import { formatGradeLevel } from "./grade-level.ts";
 import { esc, num, signed } from "./html.ts";
-import type { BonusLine, Build, BuildInputs, Placed, SkillLevel } from "./optimiser.ts";
-import { costLink } from "./url-state.ts";
+import type { BonusLine, Build, BuildInputs, BuildSummary, Placed, RatedSkill, SkillLevel } from "./optimiser.ts";
+import { buildLink, costLink } from "./url-state.ts";
 
 const skillText = (skills: ReadonlyArray<SkillLevel>): string => skills.map((skill) => `${skill.name} ${skill.level}`).join(", ");
 
@@ -11,7 +11,7 @@ const capital = (text: string): string => text.charAt(0).toUpperCase() + text.sl
 const slotIcon = (placed: Placed<Weapon> | Placed<Armour>): { readonly src: string; readonly alt: string } =>
   "slot" in placed.piece ? { src: `img/part/${placed.piece.slot}.png`, alt: placed.piece.slotName } : { src: `img/${placed.piece.image}`, alt: "Weapon" };
 
-const pieces = (build: Build): ReadonlyArray<Placed<Weapon> | Placed<Armour>> => [build.weapon, ...build.armour];
+const pieces = (build: BuildSummary): ReadonlyArray<Placed<Weapon> | Placed<Armour>> => [...(build.weapon ? [build.weapon] : []), ...build.armour];
 
 const pieceItem = (placed: Placed<Weapon> | Placed<Armour>): string => {
   const icon = slotIcon(placed);
@@ -30,11 +30,13 @@ const MAX = { attack: 5, advanced: 2, vital: 3 } as const;
 const bonusRow = (line: BonusLine, max: number, note: string): string =>
   line.level > 0 ? sumRow(`${esc(line.name)} ${line.level}`, pips(line.level, max), signed(line.bonus), line.bonus === 0 ? note : "") : "";
 
-const breakdown = (build: Build, inputs: BuildInputs): string => {
+type BreakdownOptions = { readonly advanced: boolean; readonly others: boolean };
+
+const breakdown = (build: BuildSummary, options: BreakdownOptions): string => {
   const { weapon, attack, advanced, vital } = build.breakdown;
-  const advancedNote = inputs.advanced ? `Needs ${esc(attack.name)} 5` : "Not counted";
+  const advancedNote = options.advanced ? `Needs ${esc(attack.name)} 5` : "Not counted";
   const elementSkills = new Set([attack.name, advanced.name, vital.name]);
-  const others = build.skills.filter((skill) => !elementSkills.has(skill.name));
+  const others = options.others ? build.skills.filter((skill) => !elementSkills.has(skill.name)) : [];
   return `<div class="well">
             <p class="label">Element value</p>
             <ul class="sumrows">
@@ -48,8 +50,8 @@ const breakdown = (build: Build, inputs: BuildInputs): string => {
           </div>`;
 };
 
-const elementChip = (inputs: BuildInputs): string =>
-  `<span class="chip el-${inputs.element}"><img src="img/eff/${inputs.element}.png" alt="" width="18" height="18">${capital(inputs.element)}</span>`;
+const elementChip = (element: Element): string =>
+  `<span class="chip el-${element}"><img src="img/eff/${element}.png" alt="" width="18" height="18">${capital(element)}</span>`;
 
 const topBuild = (build: Build, inputs: BuildInputs): string => `
       <article class="card build" aria-labelledby="b1">
@@ -57,16 +59,17 @@ const topBuild = (build: Build, inputs: BuildInputs): string => `
           <div>
             <p class="rank">#1</p>
             <h3 id="b1">${esc(build.weapon.piece.name)}</h3>
-            <div class="chips">${elementChip(inputs)}<span class="attack">Attack ${num(build.attack)}</span></div>
+            <div class="chips">${elementChip(inputs.element)}<span class="attack">Attack ${num(build.attack)}</span></div>
           </div>
           <div class="score"><b>${num(build.elementValue)}</b><span>Element value</span></div>
         </div>
         <div class="build-body">
           <ul class="pieces" aria-label="Pieces">${pieces(build).map(pieceItem).join("")}</ul>
-          ${breakdown(build, inputs)}
+          ${breakdown(build, { advanced: inputs.advanced, others: true })}
         </div>
         <div class="build-foot">
           <a class="btn btn-primary btn-sm" href="${esc(costLink(build.weapon.piece.id, build.weapon.at))}">Cost upgrades</a>
+          <a class="btn btn-secondary btn-sm" href="${esc(buildLink(build, inputs))}">Edit in Build</a>
         </div>
       </article>`;
 
@@ -86,9 +89,9 @@ const rowBuild = (build: Build, rank: number, inputs: BuildInputs): string => `
           <div class="more">
             <div class="build-body">
               <ul class="pieces" aria-label="Pieces">${pieces(build).map(pieceItem).join("")}</ul>
-              ${breakdown(build, inputs)}
+              ${breakdown(build, { advanced: inputs.advanced, others: true })}
             </div>
-            <div class="build-foot"><span class="other-skills">Total grade ${build.totalGrade}</span><a class="btn btn-secondary btn-sm" href="${esc(costLink(build.weapon.piece.id, build.weapon.at))}">Cost upgrades</a></div>
+            <div class="build-foot"><span class="other-skills">Total grade ${build.totalGrade}</span><a class="btn btn-secondary btn-sm" href="${esc(costLink(build.weapon.piece.id, build.weapon.at))}">Cost upgrades</a><a class="btn btn-secondary btn-sm" href="${esc(buildLink(build, inputs))}">Edit in Build</a></div>
           </div>
         </details>`;
 
@@ -98,4 +101,41 @@ export const renderBuilds = (builds: ReadonlyArray<Build>, inputs: BuildInputs):
   return `${topBuild(first, inputs)}
       <section class="rows" aria-label="Builds 2 to ${builds.length}">${rest.map((build, i) => rowBuild(build, i + 2, inputs)).join("")}
       </section>`;
+};
+
+const skillRow = (skill: RatedSkill): string => sumRow(esc(skill.name), pips(skill.level, skill.maxLevel), `Lv ${skill.level}`);
+
+const skillsWell = (skills: ReadonlyArray<RatedSkill>): string => `<div class="well">
+            <p class="label">Skills</p>
+            ${skills.length ? `<ul class="sumrows">${skills.map(skillRow).join("")}</ul>` : `<p class="other-skills">No skills at these grades.</p>`}
+          </div>`;
+
+export type LoadoutView = { readonly element?: Element; readonly advanced: boolean };
+
+// The Build page's card: the picked pieces, every skill, and the element value when the weapon has an element.
+export const renderLoadout = (build: BuildSummary, view: LoadoutView): string => {
+  const placed = pieces(build);
+  if (!placed.length) return `<p class="card empty">Pick a weapon or an armour piece to start the build.</p>`;
+  const chips = [view.element ? elementChip(view.element) : "", build.weapon ? `<span class="attack">Attack ${num(build.attack)}</span>` : ""].join("");
+  const score = view.element ? `<div class="score"><b>${num(build.elementValue)}</b><span>Element value</span></div>` : "";
+  const cost = build.weapon ? `<div class="build-foot"><a class="btn btn-primary btn-sm" href="${esc(costLink(build.weapon.piece.id, build.weapon.at))}">Cost upgrades</a></div>` : "";
+  return `
+      <article class="card build" aria-labelledby="b1">
+        <div class="build-head">
+          <div>
+            <p class="rank">${placed.length} of 6 pieces</p>
+            <h3 id="b1">${build.weapon ? esc(build.weapon.piece.name) : "No weapon"}</h3>
+            ${chips ? `<div class="chips">${chips}</div>` : ""}
+          </div>
+          ${score}
+        </div>
+        <div class="build-body">
+          <ul class="pieces" aria-label="Pieces">${placed.map(pieceItem).join("")}</ul>
+          <div class="stack">
+            ${view.element ? breakdown(build, { advanced: view.advanced, others: false }) : ""}
+            ${skillsWell(build.skills)}
+          </div>
+        </div>
+        ${cost}
+      </article>`;
 };

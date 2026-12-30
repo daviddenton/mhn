@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build · mhn</title>
+<link rel="icon" href="img/icon/monster.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/build-page.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="appbar" aria-label="Main">
+    <a class="brand" href="index.html"><img class="mono" src="img/icon/monster.png" alt="" width="24" height="24">mhn</a>
+    <ul class="tabs"><li><a href="index.html">Optimise elements</a></li><li><a href="build.html" aria-current="page">Build</a></li><li><a href="cost.html">Upgrade cost</a></li></ul>
+  </nav>
+
+  <div class="tool">
+    <details class="card panel" open>
+      <summary>
+        <span class="sum" id="summary"><b>No weapon</b><span>0 of 6 pieces</span></span>
+        <span class="edit" aria-hidden="true"></span>
+        <span class="sr">Edit inputs</span>
+      </summary>
+      <div class="panel-head"><h1>Build</h1><p class="hint">Pick each piece and its grade.level.</p></div>
+      <form id="inputs" action="build.html" method="get">
+        <div class="field">
+          <label for="type">Weapon type</label>
+          <select id="type" name="type"><option value="bow">Bow</option><option value="charge-blade">Charge Blade</option><option value="dual-blades">Dual Blades</option><option value="great-sword">Great Sword</option><option value="gunlance">Gunlance</option><option value="hammer">Hammer</option><option value="heavy-gun">Heavy Bowgun</option><option value="hunting-horn">Hunting Horn</option><option value="insect-glaive">Insect Glaive</option><option value="lance">Lance</option><option value="light-gun">Light Bowgun</option><option value="long-sword" selected>Long Sword</option><option value="switch-axe">Switch Axe</option><option value="shield-sword">Sword &amp; Shield</option></select>
+        </div>
+
+        <fieldset class="group">
+          <legend class="label">Pieces</legend>
+          <ul class="slot-list"><li><img class="mono" src="img/part/long-sword.png" alt="" width="24" height="24" id="weapon-icon"><select name="weapon" id="weapon" aria-label="Weapon"><option value="">Weapon: empty</option></select><select name="weapon-at" id="weapon-at" aria-label="Weapon grade.level" disabled><option value="">–</option></select></li><li><img class="mono" src="img/part/helm.png" alt="" width="24" height="24"><select name="helm" id="helm" aria-label="Helm"><option value="">Helm: empty</option></select><select name="helm-at" id="helm-at" aria-label="Helm grade.level" disabled><option value="">–</option></select></li><li><img class="mono" src="img/part/mail.png" alt="" width="24" height="24"><select name="mail" id="mail" aria-label="Mail"><option value="">Mail: empty</option></select><select name="mail-at" id="mail-at" aria-label="Mail grade.level" disabled><option value="">–</option></select></li><li><img class="mono" src="img/part/gloves.png" alt="" width="24" height="24"><select name="gloves" id="gloves" aria-label="Gloves"><option value="">Gloves: empty</option></select><select name="gloves-at" id="gloves-at" aria-label="Gloves grade.level" disabled><option value="">–</option></select></li><li><img class="mono" src="img/part/belt.png" alt="" width="24" height="24"><select name="belt" id="belt" aria-label="Belt"><option value="">Belt: empty</option></select><select name="belt-at" id="belt-at" aria-label="Belt grade.level" disabled><option value="">–</option></select></li><li><img class="mono" src="img/part/greaves.png" alt="" width="24" height="24"><select name="greaves" id="greaves" aria-label="Greaves"><option value="">Greaves: empty</option></select><select name="greaves-at" id="greaves-at" aria-label="Greaves grade.level" disabled><option value="">–</option></select></li></ul>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend class="label">Count</legend>
+          <div>
+            <label class="switch"><span>Advanced Element</span><input type="checkbox" name="adv" id="adv" checked></label>
+            <label class="switch"><span>Vital Element</span><input type="checkbox" name="vital" id="vital" checked></label>
+            <label class="switch"><span>Style Lv10 skills</span><input type="checkbox" name="style" id="style" checked></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="hp">Health</label>
+          <input id="hp" name="hp" type="number" min="0" step="1" value="100" inputmode="numeric">
+          <p class="hint">Vital Element counts this. Full health is assumed to be 100. Enter your own if you know it.</p>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn-ghost btn-sm" href="build.html">Clear</a>
+        </div>
+      </form>
+    </details>
+
+    <main class="results">
+      <div class="results-head">
+        <div>
+          <h2>Your build</h2>
+          <p>The build updates as you pick.</p>
+        </div>
+      </div>
+      <div class="results-list" id="results" aria-live="polite"><p class="card empty">Loading gear...</p></div>
+    </main>
+  </div>
+
+  <footer>
+    <p>Data and images from <a href="https://mhn.quest/">mhn.quest</a>. Monster Hunter Now © Capcom / Niantic.</p>
+  </footer>
+</div>
+</body>
+</html>

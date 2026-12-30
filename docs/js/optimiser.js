@@ -64,7 +64,8 @@ const undominated = (pieces, curve, extra) => {
 // Every skill of the pieces, summed by skill and capped at its max level, in the order the pieces first show it.
 const totalSkills = (placed, maxLevels) => [...placed.flat().reduce((totals, skill) => {
         const level = (totals.get(skill.skill)?.level ?? 0) + skill.level;
-        return new Map(totals).set(skill.skill, { name: skill.name, level: Math.min(level, maxLevels.get(skill.skill) ?? level) });
+        const maxLevel = maxLevels.get(skill.skill) ?? level;
+        return new Map(totals).set(skill.skill, { name: skill.name, level: Math.min(level, maxLevel), maxLevel });
     }, new Map()).values()];
 const context = (data, inputs) => {
     const kinds = elementKinds(data.skills, inputs.element);
@@ -101,28 +102,33 @@ const rank = (ctx) => {
         .toSorted((a, b) => b.elementValue - a.elementValue || a.totalGrade - b.totalGrade)
         .slice(0, TOP_BUILDS);
 };
-const describe = ({ data, inputs, kinds, cap, reach, levelsAt, weaponElement }) => {
+export const summarise = (data, options, loadout) => {
+    const kinds = options.element ? elementKinds(data.skills, options.element) : new Map();
+    const reachAt = (at) => ({ grade: at.grade, styleSkills: options.styleSkills });
+    const chosen = [...(loadout.weapon ? [loadout.weapon] : []), ...loadout.armour];
+    const skillsOf = ({ piece, at }) => piece.skills.map((skill) => ({ ...skill, level: levelAt(skill, reachAt(at)) })).filter((skill) => skill.level > 0);
+    const placed = (pick) => ({ ...pick, skills: skillsOf(pick).map(({ name, level }) => ({ name, level })) });
+    const levels = capped(sumLevels(chosen.map(({ piece, at }) => pieceLevels(piece.skills, kinds, reachAt(at)))));
+    const bonuses = scoreLevels(levels, options);
     const skillName = (kind) => data.skills.find((skill) => kinds.get(skill.id) === kind)?.name ?? "";
-    const maxLevels = new Map(data.skills.map((skill) => [skill.id, skill.maxLevel]));
-    const skillsAt = (piece, grade) => piece.skills.map((skill) => ({ ...skill, level: levelAt(skill, { ...reach, grade }) })).filter((skill) => skill.level > 0);
-    const shown = (skills) => skills.map(({ name, level }) => ({ name, level }));
-    return ({ weapon, armour, grades, elementValue, totalGrade }) => {
-        const gradeOf = (i) => grades[i] ?? cap;
-        const weaponSkills = skillsAt(weapon, cap);
-        const armourSkills = armour.map((piece, i) => skillsAt(piece, gradeOf(i)));
-        const levels = capped(sumLevels([levelsAt(weapon, cap), ...armour.map((piece, i) => levelsAt(piece, gradeOf(i)))]));
-        const bonuses = scoreLevels(levels, inputs);
-        const line = (kind) => ({ name: skillName(kind), level: levels[kind], bonus: bonuses[kind] });
-        return {
-            elementValue,
-            attack: weapon.attack[statIndex(inputs.cap)] ?? 0,
-            breakdown: { weapon: weaponElement(weapon), attack: line("attack"), advanced: line("advanced"), vital: line("vital") },
-            weapon: { piece: weapon, at: inputs.cap, skills: shown(weaponSkills) },
-            armour: armour.map((piece, i) => ({ piece, at: { grade: gradeOf(i), level: 1 }, skills: shown(armourSkills[i] ?? []) })),
-            skills: totalSkills([weaponSkills, ...armourSkills], maxLevels),
-            totalGrade,
-        };
+    const line = (kind) => ({ name: skillName(kind), level: levels[kind], bonus: bonuses[kind] });
+    const weaponStat = (stats) => (loadout.weapon ? (stats(loadout.weapon.piece)[statIndex(loadout.weapon.at)] ?? 0) : 0);
+    const weaponElement = weaponStat((weapon) => weapon.elementValue);
+    return {
+        elementValue: weaponElement + bonuses.attack + bonuses.advanced + bonuses.vital,
+        attack: weaponStat((weapon) => weapon.attack),
+        breakdown: { weapon: weaponElement, attack: line("attack"), advanced: line("advanced"), vital: line("vital") },
+        ...(loadout.weapon ? { weapon: placed(loadout.weapon) } : {}),
+        armour: loadout.armour.map(placed),
+        skills: totalSkills(chosen.map(skillsOf), new Map(data.skills.map((skill) => [skill.id, skill.maxLevel]))),
     };
+};
+const describe = ({ data, inputs, cap }) => ({ weapon, armour, grades, totalGrade }) => {
+    const summary = summarise(data, inputs, {
+        weapon: { piece: weapon, at: inputs.cap },
+        armour: armour.map((piece, i) => ({ piece, at: { grade: grades[i] ?? cap, level: 1 } })),
+    });
+    return { ...summary, weapon: summary.weapon ?? { piece: weapon, at: inputs.cap, skills: [] }, totalGrade };
 };
 export const findBuilds = (data, inputs) => {
     const ctx = context(data, inputs);

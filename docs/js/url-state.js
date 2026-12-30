@@ -1,4 +1,5 @@
 import { ARMOUR_SLOTS, ELEMENTS } from "./data.js";
+import { formatGradeLevel } from "./grade-level.js";
 import { NOT_FORGED } from "./upgrade-cost.js";
 // The pages keep their inputs in the query string, under the names of their form fields, so a result can be bookmarked.
 export const DEFAULT_BUILD_INPUTS = {
@@ -13,7 +14,7 @@ export const DEFAULT_BUILD_INPUTS = {
     locks: {},
 };
 export const DEFAULT_COST_QUERY = { weapon: "v-tobi/dual-blades", from: { grade: 10, level: 1 }, to: { grade: 10, level: 5 } };
-const SLOTS = ["weapon", ...ARMOUR_SLOTS];
+export const SLOTS = ["weapon", ...ARMOUR_SLOTS];
 const inRange = (low, high) => (value) => Number.isInteger(value) && value >= low && value <= high;
 const isGrade = inRange(1, 10);
 const isLevel = inRange(1, 5);
@@ -59,3 +60,42 @@ export const readCostQuery = (query) => {
     };
 };
 export const costLink = (weapon, to) => `cost.html?${new URLSearchParams({ weapon, fnf: "on", tg: String(to.grade), tl: String(to.level) })}`;
+export const TOP_GRADE_LEVEL = { grade: 10, level: 5 };
+export const DEFAULT_LOADOUT_QUERY = { weaponType: "long-sword", picks: {}, advanced: true, vital: true, health: 100, styleSkills: true };
+export const readLoadoutQuery = (query) => {
+    const weaponType = query.get("type");
+    if (!weaponType)
+        return DEFAULT_LOADOUT_QUERY;
+    const picks = Object.fromEntries(SLOTS.flatMap((slot) => {
+        const id = query.get(slot);
+        return id ? [[slot, { id, at: parseGradeLevel(query.get(`${slot}-at`)) ?? TOP_GRADE_LEVEL }]] : [];
+    }));
+    return {
+        weaponType,
+        picks,
+        advanced: query.has("adv"),
+        vital: query.has("vital"),
+        health: health(query.get("hp")) ?? DEFAULT_LOADOUT_QUERY.health,
+        styleSkills: query.has("style"),
+    };
+};
+const switchOn = (name, on) => (on ? [[name, "on"]] : []);
+export const loadoutLink = (loadout) => `build.html?${new URLSearchParams([
+    ["type", loadout.weaponType],
+    ...SLOTS.flatMap((slot) => {
+        const pick = loadout.picks[slot];
+        return pick ? [[slot, pick.id], [`${slot}-at`, formatGradeLevel(pick.at)]] : [];
+    }),
+    ...switchOn("adv", loadout.advanced),
+    ...switchOn("vital", loadout.vital),
+    ["hp", String(loadout.health)],
+    ...switchOn("style", loadout.styleSkills),
+])}`;
+export const buildLink = (build, inputs) => loadoutLink({
+    weaponType: build.weapon.piece.type,
+    picks: Object.fromEntries([build.weapon, ...build.armour].map((placed) => ["slot" in placed.piece ? placed.piece.slot : "weapon", { id: placed.piece.id, at: placed.at }])),
+    advanced: inputs.advanced,
+    vital: inputs.vital,
+    health: inputs.health,
+    styleSkills: inputs.styleSkills,
+});

@@ -1,6 +1,6 @@
 import { ARMOUR_SLOTS, ELEMENTS, type Element, type Slot } from "./data.ts";
-import type { GradeLevel } from "./grade-level.ts";
-import type { BuildInputs } from "./optimiser.ts";
+import { formatGradeLevel, type GradeLevel } from "./grade-level.ts";
+import type { Build, BuildInputs } from "./optimiser.ts";
 import { NOT_FORGED, type From } from "./upgrade-cost.ts";
 
 // The pages keep their inputs in the query string, under the names of their form fields, so a result can be bookmarked.
@@ -21,7 +21,7 @@ export type CostQuery = { readonly weapon: string; readonly from: From; readonly
 
 export const DEFAULT_COST_QUERY: CostQuery = { weapon: "v-tobi/dual-blades", from: { grade: 10, level: 1 }, to: { grade: 10, level: 5 } };
 
-const SLOTS: ReadonlyArray<Slot> = ["weapon", ...ARMOUR_SLOTS];
+export const SLOTS: ReadonlyArray<Slot> = ["weapon", ...ARMOUR_SLOTS];
 
 const inRange = (low: number, high: number) => (value: number) => Number.isInteger(value) && value >= low && value <= high;
 const isGrade = inRange(1, 10);
@@ -76,3 +76,63 @@ export const readCostQuery = (query: URLSearchParams): CostQuery => {
 
 export const costLink = (weapon: string, to: GradeLevel): string =>
   `cost.html?${new URLSearchParams({ weapon, fnf: "on", tg: String(to.grade), tl: String(to.level) })}`;
+
+export type SlotPick = { readonly id: string; readonly at: GradeLevel };
+
+// The Build page's inputs: a piece and grade.level per slot, any slot empty.
+export type LoadoutQuery = {
+  readonly weaponType: string;
+  readonly picks: Partial<Readonly<Record<Slot, SlotPick>>>;
+  readonly advanced: boolean;
+  readonly vital: boolean;
+  readonly health: number;
+  readonly styleSkills: boolean;
+};
+
+export const TOP_GRADE_LEVEL: GradeLevel = { grade: 10, level: 5 };
+
+export const DEFAULT_LOADOUT_QUERY: LoadoutQuery = { weaponType: "long-sword", picks: {}, advanced: true, vital: true, health: 100, styleSkills: true };
+
+export const readLoadoutQuery = (query: URLSearchParams): LoadoutQuery => {
+  const weaponType = query.get("type");
+  if (!weaponType) return DEFAULT_LOADOUT_QUERY;
+  const picks = Object.fromEntries(SLOTS.flatMap((slot) => {
+    const id = query.get(slot);
+    return id ? [[slot, { id, at: parseGradeLevel(query.get(`${slot}-at`)) ?? TOP_GRADE_LEVEL }] as const] : [];
+  }));
+  return {
+    weaponType,
+    picks,
+    advanced: query.has("adv"),
+    vital: query.has("vital"),
+    health: health(query.get("hp")) ?? DEFAULT_LOADOUT_QUERY.health,
+    styleSkills: query.has("style"),
+  };
+};
+
+type Param = [string, string];
+
+const switchOn = (name: string, on: boolean): ReadonlyArray<Param> => (on ? [[name, "on"]] : []);
+
+export const loadoutLink = (loadout: LoadoutQuery): string =>
+  `build.html?${new URLSearchParams([
+    ["type", loadout.weaponType] satisfies Param,
+    ...SLOTS.flatMap((slot): ReadonlyArray<Param> => {
+      const pick = loadout.picks[slot];
+      return pick ? [[slot, pick.id], [`${slot}-at`, formatGradeLevel(pick.at)]] : [];
+    }),
+    ...switchOn("adv", loadout.advanced),
+    ...switchOn("vital", loadout.vital),
+    ["hp", String(loadout.health)],
+    ...switchOn("style", loadout.styleSkills),
+  ])}`;
+
+export const buildLink = (build: Build, inputs: BuildInputs): string =>
+  loadoutLink({
+    weaponType: build.weapon.piece.type,
+    picks: Object.fromEntries([build.weapon, ...build.armour].map((placed) => ["slot" in placed.piece ? placed.piece.slot : "weapon", { id: placed.piece.id, at: placed.at }])),
+    advanced: inputs.advanced,
+    vital: inputs.vital,
+    health: inputs.health,
+    styleSkills: inputs.styleSkills,
+  });
