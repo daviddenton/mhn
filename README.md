@@ -68,7 +68,7 @@ A writer is one function that takes the model and an output folder. Add it to `W
 
 ### Automatic refresh
 
-`.github/workflows/refresh-data.yml` runs on each push. It downloads the bundle, extracts the data, runs the tests, and commits `docs/data` and `docs/img` when they changed.
+`.github/workflows/refresh-data.yml` runs on each push and every Monday at 06:00 UTC. It downloads the bundle, extracts the data, runs the tests, and commits `docs/data` and `docs/img` when they changed.
 
 ## Build the site
 

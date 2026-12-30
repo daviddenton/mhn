@@ -2,6 +2,8 @@ name: Refresh data
 
 on:
   push:
+  schedule:
+    - cron: "0 6 * * 1"
 
 permissions:
   contents: write
