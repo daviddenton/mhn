@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrade cost · mhn</title>
+<link rel="icon" href="img/icon/monster.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/cost-page.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="appbar" aria-label="Main">
+    <a class="brand" href="index.html"><img class="mono" src="img/icon/monster.png" alt="" width="24" height="24">mhn</a>
+    <ul class="tabs"><li><a href="index.html">Builds</a></li><li><a href="cost.html" aria-current="page">Upgrade cost</a></li></ul>
+  </nav>
+
+  <div class="tool">
+    <details class="card panel" open>
+      <summary>
+        <span class="sum" id="summary"><b>Viper Tobi-Kadachi Dual Blades</b><span class="num">10.1 → 10.5</span></span>
+        <span class="edit" aria-hidden="true"></span>
+        <span class="sr">Edit inputs</span>
+      </summary>
+      <div class="panel-head"><h1>Upgrade cost</h1><p class="hint">Materials and zenny for one weapon.</p></div>
+      <form id="inputs" action="cost.html" method="get">
+        <div class="field">
+          <label for="type">Weapon type</label>
+          <select id="type"><option value="bow">Bow</option><option value="charge-blade">Charge Blade</option><option value="dual-blades" selected>Dual Blades</option><option value="great-sword">Great Sword</option><option value="gunlance">Gunlance</option><option value="hammer">Hammer</option><option value="heavy-gun">Heavy Bowgun</option><option value="hunting-horn">Hunting Horn</option><option value="insect-glaive">Insect Glaive</option><option value="lance">Lance</option><option value="light-gun">Light Bowgun</option><option value="long-sword">Long Sword</option><option value="switch-axe">Switch Axe</option><option value="shield-sword">Sword &amp; Shield</option></select>
+        </div>
+        <div class="field">
+          <label for="weapon">Weapon</label>
+          <select id="weapon" name="weapon"><option value="v-tobi/dual-blades">Viper Tobi-Kadachi Dual Blades</option></select>
+        </div>
+
+        <fieldset class="picker" aria-labelledby="fh">
+          <div class="picker-head"><span class="label" id="fh">From</span><label class="nf"><input type="checkbox" name="fnf" id="fnf">Not forged</label></div>
+          <div class="gl">
+            <span class="sub" id="fgh">Grade</span>
+            <div class="grid-pick" role="radiogroup" aria-labelledby="fgh"><input type="radio" name="fg" id="fg1" value="1"><label for="fg1">1</label><input type="radio" name="fg" id="fg2" value="2"><label for="fg2">2</label><input type="radio" name="fg" id="fg3" value="3"><label for="fg3">3</label><input type="radio" name="fg" id="fg4" value="4"><label for="fg4">4</label><input type="radio" name="fg" id="fg5" value="5"><label for="fg5">5</label><input type="radio" name="fg" id="fg6" value="6"><label for="fg6">6</label><input type="radio" name="fg" id="fg7" value="7"><label for="fg7">7</label><input type="radio" name="fg" id="fg8" value="8"><label for="fg8">8</label><input type="radio" name="fg" id="fg9" value="9"><label for="fg9">9</label><input type="radio" name="fg" id="fg10" value="10" checked><label for="fg10">10</label></div>
+            <span class="sub" id="flh">Level</span>
+            <div class="grid-pick" role="radiogroup" aria-labelledby="flh"><input type="radio" name="fl" id="fl1" value="1" checked><label for="fl1">1</label><input type="radio" name="fl" id="fl2" value="2"><label for="fl2">2</label><input type="radio" name="fl" id="fl3" value="3"><label for="fl3">3</label><input type="radio" name="fl" id="fl4" value="4"><label for="fl4">4</label><input type="radio" name="fl" id="fl5" value="5"><label for="fl5">5</label></div>
+          </div>
+        </fieldset>
+
+        <fieldset class="picker" aria-labelledby="th">
+          <div class="picker-head"><span class="label" id="th">To</span></div>
+          <div class="gl">
+            <span class="sub" id="tgh">Grade</span>
+            <div class="grid-pick" role="radiogroup" aria-labelledby="tgh"><input type="radio" name="tg" id="tg1" value="1"><label for="tg1">1</label><input type="radio" name="tg" id="tg2" value="2"><label for="tg2">2</label><input type="radio" name="tg" id="tg3" value="3"><label for="tg3">3</label><input type="radio" name="tg" id="tg4" value="4"><label for="tg4">4</label><input type="radio" name="tg" id="tg5" value="5"><label for="tg5">5</label><input type="radio" name="tg" id="tg6" value="6"><label for="tg6">6</label><input type="radio" name="tg" id="tg7" value="7"><label for="tg7">7</label><input type="radio" name="tg" id="tg8" value="8"><label for="tg8">8</label><input type="radio" name="tg" id="tg9" value="9"><label for="tg9">9</label><input type="radio" name="tg" id="tg10" value="10" checked><label for="tg10">10</label></div>
+            <span class="sub" id="tlh">Level</span>
+            <div class="grid-pick" role="radiogroup" aria-labelledby="tlh"><input type="radio" name="tl" id="tl1" value="1"><label for="tl1">1</label><input type="radio" name="tl" id="tl2" value="2"><label for="tl2">2</label><input type="radio" name="tl" id="tl3" value="3"><label for="tl3">3</label><input type="radio" name="tl" id="tl4" value="4"><label for="tl4">4</label><input type="radio" name="tl" id="tl5" value="5" checked><label for="tl5">5</label></div>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Show cost</button>
+        </div>
+      </form>
+    </details>
+
+    <main class="results" id="results" aria-live="polite">
+      <p class="card empty">Loading costs...</p>
+    </main>
+  </div>
+
+  <footer>
+    <p>Data and images from <a href="https://mhn.quest/">mhn.quest</a>. Monster Hunter Now © Capcom / Niantic.</p>
+  </footer>
+</div>
+</body>
+</html>

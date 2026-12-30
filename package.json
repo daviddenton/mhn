@@ -1,0 +1,12 @@
+{
+  "name": "mhn",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.ts && tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.check.json"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
+}

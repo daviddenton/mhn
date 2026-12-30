@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builds · mhn</title>
+<link rel="icon" href="img/icon/monster.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/builds-page.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="appbar" aria-label="Main">
+    <a class="brand" href="index.html"><img class="mono" src="img/icon/monster.png" alt="" width="24" height="24">mhn</a>
+    <ul class="tabs"><li><a href="index.html" aria-current="page">Builds</a></li><li><a href="cost.html">Upgrade cost</a></li></ul>
+  </nav>
+
+  <div class="tool">
+    <details class="card panel" open>
+      <summary>
+        <span class="sum" id="summary"><b>Fire Long Sword</b><span class="num">up to 10.5</span><span>Health <span class="num">100</span></span><span>No locks</span></span>
+        <span class="edit" aria-hidden="true"></span>
+        <span class="sr">Edit inputs</span>
+      </summary>
+      <div class="panel-head"><h1>Builds</h1><p class="hint">Top 10 by element value.</p></div>
+      <form id="inputs" action="index.html" method="get">
+        <fieldset class="group">
+          <legend class="label">Element</legend>
+          <div class="segmented seg-5"><input type="radio" name="el" id="el-fire" value="fire" checked><label for="el-fire"><img src="img/eff/fire.png" alt="" width="22" height="22">Fire</label><input type="radio" name="el" id="el-water" value="water"><label for="el-water"><img src="img/eff/water.png" alt="" width="22" height="22">Water</label><input type="radio" name="el" id="el-thunder" value="thunder"><label for="el-thunder"><img src="img/eff/thunder.png" alt="" width="22" height="22">Thunder</label><input type="radio" name="el" id="el-ice" value="ice"><label for="el-ice"><img src="img/eff/ice.png" alt="" width="22" height="22">Ice</label><input type="radio" name="el" id="el-dragon" value="dragon"><label for="el-dragon"><img src="img/eff/dragon.png" alt="" width="22" height="22">Dragon</label></div>
+        </fieldset>
+
+        <div class="field">
+          <label for="type">Weapon type</label>
+          <select id="type" name="type"><option value="bow">Bow</option><option value="charge-blade">Charge Blade</option><option value="dual-blades">Dual Blades</option><option value="great-sword">Great Sword</option><option value="gunlance">Gunlance</option><option value="hammer">Hammer</option><option value="heavy-gun">Heavy Bowgun</option><option value="hunting-horn">Hunting Horn</option><option value="insect-glaive">Insect Glaive</option><option value="lance">Lance</option><option value="light-gun">Light Bowgun</option><option value="long-sword" selected>Long Sword</option><option value="switch-axe">Switch Axe</option><option value="shield-sword">Sword &amp; Shield</option></select>
+        </div>
+
+        <fieldset class="group">
+          <legend class="label">Count</legend>
+          <div>
+            <label class="switch"><span>Advanced Element</span><input type="checkbox" name="adv" id="adv" checked></label>
+            <label class="switch"><span>Vital Element</span><input type="checkbox" name="vital" id="vital" checked></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="hp">Health</label>
+          <input id="hp" name="hp" type="number" min="0" step="1" value="100" inputmode="numeric">
+          <p class="hint">Vital Element counts this. Full health is assumed to be 100.</p>
+        </div>
+
+        <fieldset class="group">
+          <legend class="label">Gear pool</legend>
+          <div class="field">
+            <label for="cap">Max grade.level</label>
+            <select id="cap" name="cap"><option value="10.5" selected>10.5</option><option value="10.4">10.4</option><option value="10.3">10.3</option><option value="10.2">10.2</option><option value="10.1">10.1</option><option value="9.5">9.5</option><option value="9.4">9.4</option><option value="9.3">9.3</option><option value="9.2">9.2</option><option value="9.1">9.1</option><option value="8.5">8.5</option><option value="8.4">8.4</option><option value="8.3">8.3</option><option value="8.2">8.2</option><option value="8.1">8.1</option><option value="7.5">7.5</option><option value="7.4">7.4</option><option value="7.3">7.3</option><option value="7.2">7.2</option><option value="7.1">7.1</option><option value="6.5">6.5</option><option value="6.4">6.4</option><option value="6.3">6.3</option><option value="6.2">6.2</option><option value="6.1">6.1</option><option value="5.5">5.5</option><option value="5.4">5.4</option><option value="5.3">5.3</option><option value="5.2">5.2</option><option value="5.1">5.1</option><option value="4.5">4.5</option><option value="4.4">4.4</option><option value="4.3">4.3</option><option value="4.2">4.2</option><option value="4.1">4.1</option><option value="3.5">3.5</option><option value="3.4">3.4</option><option value="3.3">3.3</option><option value="3.2">3.2</option><option value="3.1">3.1</option><option value="2.5">2.5</option><option value="2.4">2.4</option><option value="2.3">2.3</option><option value="2.2">2.2</option><option value="2.1">2.1</option><option value="1.5">1.5</option><option value="1.4">1.4</option><option value="1.3">1.3</option><option value="1.2">1.2</option><option value="1.1">1.1</option></select>
+          </div>
+          <div>
+            <label class="switch"><span>Event pieces</span><input type="checkbox" name="event" id="event"></label>
+            <label class="switch"><span>Style Lv10 skills</span><input type="checkbox" name="style" id="style" checked></label>
+          </div>
+        </fieldset>
+
+        <details class="locks" id="locks">
+          <summary><span class="label">Locks</span><span id="lock-count">None</span></summary>
+          <ul class="lock-list"><li><img class="mono" src="img/part/long-sword.png" alt="" width="22" height="22"><select name="lock-weapon" id="lock-weapon" aria-label="Weapon lock"><option value="">Weapon: any</option></select></li><li><img class="mono" src="img/part/helm.png" alt="" width="22" height="22"><select name="lock-helm" id="lock-helm" aria-label="Helm lock"><option value="">Helm: any</option></select></li><li><img class="mono" src="img/part/mail.png" alt="" width="22" height="22"><select name="lock-mail" id="lock-mail" aria-label="Mail lock"><option value="">Mail: any</option></select></li><li><img class="mono" src="img/part/gloves.png" alt="" width="22" height="22"><select name="lock-gloves" id="lock-gloves" aria-label="Gloves lock"><option value="">Gloves: any</option></select></li><li><img class="mono" src="img/part/belt.png" alt="" width="22" height="22"><select name="lock-belt" id="lock-belt" aria-label="Belt lock"><option value="">Belt: any</option></select></li><li><img class="mono" src="img/part/greaves.png" alt="" width="22" height="22"><select name="lock-greaves" id="lock-greaves" aria-label="Greaves lock"><option value="">Greaves: any</option></select></li></ul>
+        </details>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Find builds</button>
+          <a class="btn btn-ghost btn-sm" href="index.html">Reset</a>
+        </div>
+      </form>
+    </details>
+
+    <main class="results">
+      <div class="results-head">
+        <div>
+          <h2>Top 10 builds</h2>
+          <p id="results-for">Fire Long Sword, gear up to <span class="num">10.5</span>, health <span class="num">100</span>. Ties go to the lower total grade.</p>
+        </div>
+      </div>
+      <div class="results-list" id="results" aria-live="polite"><p class="card empty">Finding builds...</p></div>
+    </main>
+  </div>
+
+  <footer>
+    <p>Data and images from <a href="https://mhn.quest/">mhn.quest</a>. Monster Hunter Now © Capcom / Niantic.</p>
+  </footer>
+</div>
+</body>
+</html>
