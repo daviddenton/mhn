@@ -15,6 +15,7 @@ export type BuildInputs = {
   readonly health: number;
   readonly cap: GradeLevel;
   readonly eventPieces: boolean;
+  readonly elderPieces: boolean;
   readonly styleSkills: boolean;
   readonly locks: Partial<Readonly<Record<Slot, string>>>;
 };
@@ -136,7 +137,7 @@ const combinations = <T>(slots: ReadonlyArray<ReadonlyArray<T>>): ReadonlyArray<
   slots.reduce<ReadonlyArray<ReadonlyArray<T>>>((combos, pieces) => combos.flatMap((combo) => pieces.map((piece) => [...combo, piece])), [[]]);
 
 const inPool = (inputs: BuildInputs) => (piece: Piece): boolean =>
-  piece.minGrade <= inputs.cap.grade && (inputs.eventPieces || !piece.eventOnly);
+  piece.minGrade <= inputs.cap.grade && (inputs.eventPieces || !piece.eventOnly) && (inputs.elderPieces || !piece.elder);
 
 const slotPool = <P extends Piece>(pieces: ReadonlyArray<P>, lock: string | undefined, inputs: BuildInputs): ReadonlyArray<P> =>
   lock ? pieces.filter((piece) => piece.id === lock) : pieces.filter(inPool(inputs));

@@ -23,6 +23,7 @@ export type Weapon = {
   readonly elementValue: ReadonlyArray<number>;
   readonly skills: ReadonlyArray<PieceSkill>;
   readonly eventOnly: boolean;
+  readonly elder: boolean;
   readonly image: string;
   readonly elementImage: string;
 };
@@ -36,6 +37,7 @@ export type Armour = {
   readonly minGrade: number;
   readonly skills: ReadonlyArray<PieceSkill>;
   readonly eventOnly: boolean;
+  readonly elder: boolean;
   readonly image: string;
 };
 

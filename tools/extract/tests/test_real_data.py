@@ -96,3 +96,11 @@ def test_json_writer_writes_one_file_per_data_set(built, tmp_path):
     assert sorted(p.name for p in tmp_path.iterdir()) == [
         "armour.json", "materials.json", "monsters.json", "sets.json", "skills.json", "upgrade-costs.json", "weapons.json",
     ]
+
+
+def test_pieces_say_whether_they_come_from_an_elder_dragon(built):
+    pieces = {row["id"]: row["elder"] for row in built["weapons"] + built["armour"]}
+    assert pieces["kush/long-sword"] is True
+    assert pieces["velk/helm"] is True
+    assert pieces["ratha/great-sword"] is False
+    assert pieces["alloy/helm"] is False

@@ -314,6 +314,7 @@ def build_weapon(tables: dict[str, Any], en: dict[str, Any], set_id: str, weapon
         "skills": skill_list(eq.get(weapon_type) or eq.get("weapon", []), en["skill-name"]),
         "style": style_bonuses(tables["sc"][str(style_table)]) if style_table else [],
         "eventOnly": bool(set_def.get("evtOnly")),
+        "elder": bool(set_def.get("elder")),
         "image": f"part/{weapon_type}.png",
         "elementImage": f"eff/{re.sub(r'[0-9]', '', eff)}.png",
     }
@@ -332,6 +333,7 @@ def build_armour_piece(tables: dict[str, Any], en: dict[str, Any], set_id: str, 
         "skills": skill_list(eq.get(slot, []), en["skill-name"]),
         "driftstoneSlots": eq.get("slot", {}).get(slot, []),
         "eventOnly": bool(set_def.get("evtOnly")),
+        "elder": bool(set_def.get("elder")),
         "image": f"part/{slot}.png",
     }
 

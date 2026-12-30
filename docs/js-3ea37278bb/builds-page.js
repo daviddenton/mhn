@@ -21,6 +21,7 @@ const showInputs = (inputs) => {
     byId("hp", HTMLInputElement).value = String(inputs.health);
     byId("cap", HTMLSelectElement).value = formatGradeLevel(inputs.cap);
     byId("event", HTMLInputElement).checked = inputs.eventPieces;
+    byId("elder", HTMLInputElement).checked = inputs.elderPieces;
     byId("style", HTMLInputElement).checked = inputs.styleSkills;
 };
 const showSummary = (inputs) => {

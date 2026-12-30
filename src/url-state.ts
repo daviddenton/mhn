@@ -13,6 +13,7 @@ export const DEFAULT_BUILD_INPUTS: BuildInputs = {
   health: 100,
   cap: { grade: 10, level: 5 },
   eventPieces: false,
+  elderPieces: true,
   styleSkills: true,
   locks: {},
 };
@@ -41,6 +42,10 @@ const health = (text: string | null): number | undefined => {
   return text !== null && text !== "" && Number.isFinite(value) && value >= 0 ? value : undefined;
 };
 
+// A switch that is on by default sends "off" from a hidden field and "on" from its checkbox, so a link from before the switch existed keeps the default.
+const switchedOn = (query: URLSearchParams, name: string, byDefault: boolean): boolean =>
+  query.has(name) ? query.getAll(name).includes("on") : byDefault;
+
 export const readBuildQuery = (query: URLSearchParams): BuildInputs => {
   const element = query.get("el");
   if (element === null) return DEFAULT_BUILD_INPUTS;
@@ -56,6 +61,7 @@ export const readBuildQuery = (query: URLSearchParams): BuildInputs => {
     health: health(query.get("hp")) ?? DEFAULT_BUILD_INPUTS.health,
     cap: parseGradeLevel(query.get("cap")) ?? DEFAULT_BUILD_INPUTS.cap,
     eventPieces: query.has("event"),
+    elderPieces: switchedOn(query, "elder", DEFAULT_BUILD_INPUTS.elderPieces),
     styleSkills: query.has("style"),
     locks,
   };

@@ -49,7 +49,7 @@ const lowestGrades = (fixed, armour, levelsAt, cap) => {
     }, armour.map(() => cap));
 };
 const combinations = (slots) => slots.reduce((combos, pieces) => combos.flatMap((combo) => pieces.map((piece) => [...combo, piece])), [[]]);
-const inPool = (inputs) => (piece) => piece.minGrade <= inputs.cap.grade && (inputs.eventPieces || !piece.eventOnly);
+const inPool = (inputs) => (piece) => piece.minGrade <= inputs.cap.grade && (inputs.eventPieces || !piece.eventOnly) && (inputs.elderPieces || !piece.elder);
 const slotPool = (pieces, lock, inputs) => lock ? pieces.filter((piece) => piece.id === lock) : pieces.filter(inPool(inputs));
 // B dominates A when B gives at least A's levels at every grade, from no later a grade, so A never makes a better build.
 const undominated = (pieces, curve, extra) => {
