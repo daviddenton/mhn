@@ -1,0 +1,41 @@
+name: Refresh data
+
+on:
+  push:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-data-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: pip install -r tools/extract/requirements.txt
+
+      - name: Fetch and extract the latest mhn.quest data
+        run: python3 -I tools/extract/extract.py --fetch
+
+      - name: Test the extraction
+        run: python3 -m pytest -q -p no:cacheprovider tools/extract
+
+      - name: Commit changed data
+        run: |
+          git add docs/data docs/img
+          if git diff --cached --quiet; then
+            echo "Data is up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(data): refresh mhn.quest data" && git push
