@@ -1,12 +1,15 @@
 // Copies the site's static files into docs/. tsc writes docs/js/; tools/extract writes docs/data/ and docs/img/.
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
 const at = (path: string) => new URL(path, root);
 
 const GENERATED = ["docs/js", "docs/css", "docs/index.html", "docs/cost.html", "docs/build.html", "docs/.nojekyll", "docs/img/icon/monster.png"];
 
-GENERATED.forEach((path) => rmSync(at(path), { recursive: true, force: true }));
+// scripts/version.ts renames docs/js and docs/css to versioned folders, so earlier builds leave js-<hash> and css-<hash>.
+const VERSIONED = readdirSync(at("docs/")).filter((name) => /^(js|css)-[0-9a-f]+$/.test(name)).map((name) => `docs/${name}`);
+
+[...GENERATED, ...VERSIONED].forEach((path) => rmSync(at(path), { recursive: true, force: true }));
 mkdirSync(at("docs/css"), { recursive: true });
 
 const COPIES: ReadonlyArray<readonly [string, string]> = [

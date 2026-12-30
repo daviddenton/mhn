@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.ts && tsc -p tsconfig.json",
+    "build": "node scripts/build.ts && tsc -p tsconfig.json && node scripts/version.ts",
     "check": "tsc -p tsconfig.check.json"
   },
   "devDependencies": {
