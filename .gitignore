@@ -3,3 +3,6 @@
 *.iml
 /.playwright-mcp/
 /GLOSSARY.md
+/data/raw/
+__pycache__/
+.pytest_cache/
