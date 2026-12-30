@@ -1,3 +1,5 @@
 /.idea/
 .wayfinder/
 *.iml
+/.playwright-mcp/
+/GLOSSARY.md
